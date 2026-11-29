@@ -9,7 +9,7 @@ It's for the boss who wants everything in one weekly briefing, or the partner wh
 ## How v0.2 works
 
 ```mermaid
-flowchart LR
+flowchart TD
     subgraph Senders
         H[You, in Gmail]
         A[AI agent, Gmail API]
