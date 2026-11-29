@@ -1,0 +1,12 @@
+# EmailBatcher Worker. Deployed by .github/workflows/deploy-worker.yml, which fills in the D1 id
+# from the repository variable EMAILBATCHER_D1_ID. Nothing personal lives in this file.
+name = "emailbatcher"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+workers_dev = false
+
+[[d1_databases]]
+binding = "DB"
+database_name = "emailbatcher"
+database_id = "__D1_ID__"
+migrations_dir = "migrations"
