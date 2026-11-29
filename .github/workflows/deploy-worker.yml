@@ -4,7 +4,7 @@ name: deploy-worker
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, worker-v0.2]  # worker-v0.2: until v0.2 merges
     paths: ["worker/**", ".github/workflows/deploy-worker.yml"]
 concurrency: { group: deploy-worker, cancel-in-progress: false }
 jobs:
