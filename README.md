@@ -10,33 +10,25 @@ It's for the boss who wants everything in one weekly briefing, or the partner wh
 
 ```mermaid
 flowchart TD
-    subgraph Senders
-        H[You, in Gmail]
-        A[AI agent, Gmail API]
-    end
-    subgraph WS["Google Workspace (sending tenant)"]
-        R{"Outbound content compliance rule<br/>recipient on batched list<br/>AND subject lacks [URGENT]?"}
-    end
-    subgraph CF["Cloudflare"]
-        ER["Email Routing<br/>stage@relay.example"]
-        W["EmailBatcher Worker<br/>(email handler)"]
-        DB[("D1 queue<br/>per recipient")]
-        CRON["Cron trigger<br/>(release policy)"]
-        LLM["LLM digest writer"]
-    end
-    RCPT[Recipient inbox]
+    S["Sender writes to the real address<br/>(you in Gmail, or an AI agent via the Gmail API)"]
+    R{"Workspace outbound rule:<br/>recipient on batched list<br/>AND subject lacks [URGENT]?"}
+    N["Recipient inbox<br/>(normal delivery)"]
+    E["Cloudflare Email Routing<br/>staging address, e.g. stage@relay.example"]
+    W["EmailBatcher Worker<br/>email handler"]
+    Q[("D1 queue, per recipient")]
+    C["Cron trigger: release policy due?<br/>(hourly / weekly slot / after N items)"]
+    L["LLM writes one digest"]
+    G["Send as the original account<br/>(Gmail API)"]
+    D["Recipient inbox<br/>(one digest)"]
 
-    H --> R
-    A --> R
-    R -- "no: normal delivery" --> RCPT
-    R -- "yes: change envelope recipient<br/>(To: header unchanged)" --> ER
-    ER --> W --> DB
-    CRON -. "schedule / threshold due" .-> DB
-    DB -. "pending items" .-> LLM
-    LLM -. "one digest, sent as the original account" .-> RCPT
+    S --> R
+    R -- "no" --> N
+    R -- "yes: change envelope recipient<br/>To: header unchanged" --> E
+    E --> W --> Q
+    Q -.-> C -.-> L -.-> G -.-> D
 
     classDef todo stroke-dasharray: 5 5
-    class CRON,LLM todo
+    class C,L,G,D todo
 ```
 
 Solid lines are built and tested. Dashed lines are planned.
