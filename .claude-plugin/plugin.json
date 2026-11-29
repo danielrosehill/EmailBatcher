@@ -1,9 +1,19 @@
 {
   "name": "email-batcher",
-  "version": "0.1.0",
-  "description": "Outbound email batching: hold messages to a recipient in a queue and release one consolidated email on a threshold or schedule, with an override for urgent sends.",
-  "author": {"name": "Daniel Rosehill", "url": "https://github.com/danielrosehill"},
+  "version": "0.1.1",
+  "description": "Outbound email batching: mail to chosen recipients is held and released as one consolidated digest on a schedule or threshold, with an [URGENT] bypass. v0.2: Google Workspace rule + Cloudflare Worker intake.",
+  "author": {
+    "name": "Daniel Rosehill",
+    "url": "https://github.com/danielrosehill"
+  },
   "repository": "https://github.com/danielrosehill/EmailBatcher",
   "license": "MIT",
-  "keywords": ["email", "batching", "outbound-queue", "digest", "middleware", "client-updates"]
+  "keywords": [
+    "email",
+    "batching",
+    "outbound-queue",
+    "digest",
+    "middleware",
+    "client-updates"
+  ]
 }
