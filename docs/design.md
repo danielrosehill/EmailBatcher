@@ -65,3 +65,25 @@ Workstation client config (pointer only): `${CLAUDE_USER_DATA:-${XDG_DATA_HOME:-
 
 - [Client-Update-Pipeline-Notes](https://github.com/danielrosehill/Client-Update-Pipeline-Notes) (2025-11-18): original sketch, alias address + Google Group as the queue, agent summarises per period.
 - [Agent-Briefing-Gateway](https://github.com/danielrosehill/Agent-Briefing-Gateway) (2026-07-30): the same mechanism pointed inbound (sub-agents to a human).
+
+## v0.2 direction: Cloudflare Worker backend with transparent intake (in progress, branch `worker-v0.2`)
+
+Goal: the sender writes to the recipient's **real address**. Nothing is addressed to an alias.
+
+- **Intake:** the sender's Google Workspace has an outbound content compliance rule. When the envelope
+  recipient is a batched person and the subject does not contain `[URGENT]`, the rule uses **Change envelope
+  recipient** to send the message to one staging address. That address's domain uses Cloudflare Email Routing,
+  which hands the message to the `email` handler of the Worker in `worker/`. Urgent mail and mail to
+  anyone else is delivered by Gmail as usual. The `To:` header still names the intended recipient, and the
+  rule also adds `X-Gm-Original-To`, so one staging address serves every recipient and every sending account.
+- **Confirmed 2026-11-29 (stage-0 probe, `worker/src/index.js`, table `inbound_probe`):** a plain outbound
+  message to a test recipient was diverted with `To:` intact. The same message marked `[URGENT]` reached the real
+  recipient. Workspace has no API to write these rules (403 *not supported for writes*), so they are created
+  in the Admin console. A Workspace admin skill covers creating them in the console and reading them back
+  through the Policy API.
+- **Still to build:** recipient policies (schedule, threshold, per sending account) in D1; release by cron
+  trigger; LLM digest; sending as the original account through the Gmail API so the digest comes from the
+  right sender and lands in Sent; skills that call the Worker's HTTP API (queue directly, tagged `agent`;
+  status; release now; withdraw; manage recipients).
+- **Deploy:** GitHub Actions (`.github/workflows/deploy-worker.yml`). Repo secrets `CLOUDFLARE_API_TOKEN`
+  and `CLOUDFLARE_ACCOUNT_ID`, repo variable `EMAILBATCHER_D1_ID`.
