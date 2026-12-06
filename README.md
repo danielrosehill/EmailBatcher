@@ -1,3 +1,6 @@
+> [!NOTE]
+> **2026-12-06:** the Claude Code plugin that used to live here moved into [`email-toolkit`](https://github.com/danielrosehill/Email-Toolkit-Plugin) (skills `batch-*`). This repo now holds the batching server app (`worker/`, Cloudflare Worker) that those skills deploy and talk to.
+
 # EmailBatcher
 
 Outbound email middleware: mail to certain people is held and sent to them as one consolidated digest on a schedule, instead of a stream of small messages. Write to the person's **real address** as you always do. If they're on the batched list, the message is quietly staged. Anything marked `[URGENT]` goes straight through.
